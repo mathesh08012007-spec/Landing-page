@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Luminary Studio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --ink: #0f0e0c;
+      --cream: #f5f0e8;
+      --gold: #c9a84c;
+      --rust: #b94a2c;
+      --mist: #d6cfc3;
+      --off: #e8e2d9;
+      --text-body: #3a3730;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--cream);
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    /* ─── NOISE OVERLAY ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.5;
+    }
+
+    /* ─── HEADER / NAV ─── */
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 1.4rem 5vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(245,240,232,0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--mist);
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .logo span { color: var(--gold); }
+
+    nav { display: flex; gap: 2.5rem; align-items: center; }
+    nav a {
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-body);
+      transition: color 0.2s;
+    }
+    nav a:hover { color: var(--rust); }
+
+    .nav-cta {
+      background: var(--ink);
+      color: var(--cream) !important;
+      padding: 0.55rem 1.4rem;
+      border-radius: 2px;
+      transition: background 0.2s !important;
+    }
+    .nav-cta:hover { background: var(--rust) !important; color: var(--cream) !important; }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 100vh;
+      padding: 14vh 5vw 8vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-bg-text {
+      position: absolute;
+      top: 50%;
+      left: -2vw;
+      transform: translateY(-50%);
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(14rem, 22vw, 22rem);
+      font-weight: 900;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(0,0,0,0.06);
+      pointer-events: none;
+      white-space: nowrap;
+      line-height: 1;
+      z-index: 0;
+    }
+
+    .hero-left { position: relative; z-index: 1; }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--rust);
+      font-weight: 500;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--rust);
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3rem, 5.5vw, 5.5rem);
+      font-weight: 900;
+      line-height: 1.0;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      margin-bottom: 1.8rem;
+    }
+    h1 em {
+      font-style: italic;
+      color: var(--rust);
+    }
+
+    .hero-desc {
+      font-size: 1.05rem;
+      line-height: 1.8;
+      color: var(--text-body);
+      max-width: 40ch;
+      margin-bottom: 2.5rem;
+    }
+
+    .btn-group { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+    .btn-primary {
+      background: var(--ink);
+      color: var(--cream);
+      padding: 0.9rem 2.2rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: background 0.25s, transform 0.2s;
+    }
+    .btn-primary:hover { background: var(--rust); transform: translateY(-2px); }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--ink);
+      padding: 0.9rem 2.2rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1.5px solid var(--ink);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: background 0.25s, color 0.25s, transform 0.2s;
+    }
+    .btn-secondary:hover { background: var(--ink); color: var(--cream); transform: translateY(-2px); }
+
+    .hero-right {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .hero-card {
+      background: var(--ink);
+      color: var(--cream);
+      padding: 2.5rem;
+      position: relative;
+      overflow: hidden;
+      animation: fadeSlideIn 0.8s ease both;
+    }
+    .hero-card:nth-child(2) { animation-delay: 0.15s; margin-left: 2.5rem; }
+    .hero-card:nth-child(3) { animation-delay: 0.3s; margin-right: 2.5rem; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; right: 0;
+      width: 6rem; height: 6rem;
+      background: var(--gold);
+      clip-path: polygon(100% 0, 100% 100%, 0 100%);
+      opacity: 0.25;
+    }
+
+    .hero-card .card-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem;
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+    .hero-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    .hero-card p { font-size: 0.88rem; line-height: 1.7; opacity: 0.75; }
+
+    /* ─── MARQUEE ─── */
+    .marquee-wrap {
+      background: var(--gold);
+      padding: 0.9rem 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .marquee-inner {
+      display: inline-block;
+      animation: marquee 22s linear infinite;
+    }
+    .marquee-inner span {
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin: 0 3rem;
+    }
+    .marquee-inner span::before {
+      content: '✦';
+      margin-right: 3rem;
+      opacity: 0.5;
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ─── ABOUT / FEATURES ─── */
+    .section { padding: 8rem 5vw; }
+
+    .section-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 500;
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 4vw, 3.8rem);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-bottom: 3.5rem;
+    }
+    .section-title em { font-style: italic; color: var(--rust); }
+
+    /* ─── FEATURES GRID ─── */
+    .features {
+      background: var(--ink);
+      color: var(--cream);
+    }
+    .features .section-title { color: var(--cream); }
+    .features .section-label { color: var(--gold); }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .feature-item {
+      padding: 3rem 2.5rem;
+      border-right: 1px solid rgba(255,255,255,0.1);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      position: relative;
+      transition: background 0.3s;
+      cursor: default;
+    }
+    .feature-item:nth-child(3n) { border-right: none; }
+    .feature-item:hover { background: rgba(201,168,76,0.08); }
+
+    .feature-icon {
+      font-size: 2rem;
+      margin-bottom: 1.2rem;
+      display: block;
+    }
+    .feature-item h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 0.8rem;
+    }
+    .feature-item p { font-size: 0.88rem; line-height: 1.75; opacity: 0.65; }
+
+    .feature-num {
+      position: absolute;
+      top: 1.5rem; right: 2rem;
+      font-family: 'Playfair Display', serif;
+      font-size: 3.5rem;
+      font-weight: 900;
+      color: rgba(255,255,255,0.04);
+      line-height: 1;
+    }
+
+    /* ─── WORK / PORTFOLIO ─── */
+    .work { background: var(--off); }
+
+    .work-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: auto auto;
+      gap: 1.5rem;
+    }
+
+    .work-item {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 4/3;
+      background: var(--mist);
+      cursor: pointer;
+    }
+    .work-item:first-child {
+      grid-column: 1 / 3;
+      aspect-ratio: 16/7;
+    }
+
+    .work-visual {
+      width: 100%; height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.5rem, 4vw, 3.5rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: rgba(0,0,0,0.12);
+      transition: transform 0.5s ease;
+    }
+    .work-item:hover .work-visual { transform: scale(1.04); }
+
+    .work-item:nth-child(1) .work-visual { background: linear-gradient(135deg, #1a1814 0%, #3a3024 100%); color: rgba(255,255,255,0.08); }
+    .work-item:nth-child(2) .work-visual { background: linear-gradient(135deg, #b94a2c 0%, #7a2a16 100%); }
+    .work-item:nth-child(3) .work-visual { background: linear-gradient(135deg, #c9a84c 0%, #8a6a24 100%); }
+
+    .work-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15,14,12,0.7);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 2.5rem;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    .work-item:hover .work-overlay { opacity: 1; }
+
+    .work-overlay h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--cream);
+      margin-bottom: 0.4rem;
+    }
+    .work-overlay p { font-size: 0.82rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
+
+    /* ─── TESTIMONIALS ─── */
+    .testimonials { position: relative; overflow: hidden; }
+
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+
+    .testimonial {
+      padding: 2.5rem;
+      background: var(--off);
+      border-top: 3px solid transparent;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .testimonial:hover { border-color: var(--gold); transform: translateY(-4px); }
+
+    .testimonial .quote-mark {
+      font-family: 'Playfair Display', serif;
+      font-size: 4rem;
+      line-height: 1;
+      color: var(--gold);
+      margin-bottom: 1rem;
+      display: block;
+    }
+    .testimonial p {
+      font-size: 0.95rem;
+      line-height: 1.8;
+      color: var(--text-body);
+      margin-bottom: 1.5rem;
+      font-style: italic;
+    }
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .author-avatar {
+      width: 2.8rem; height: 2.8rem;
+      border-radius: 50%;
+      background: var(--mist);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+    .author-info strong {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .author-info span {
+      font-size: 0.78rem;
+      color: var(--rust);
+      letter-spacing: 0.05em;
+    }
+
+    /* ─── STATS ─── */
+    .stats {
+      background: var(--rust);
+      color: var(--cream);
+      padding: 5rem 5vw;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem;
+      text-align: center;
+    }
+
+    .stat-item {}
+    .stat-number {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3rem, 5vw, 5rem);
+      font-weight: 900;
+      line-height: 1;
+      color: var(--cream);
+      margin-bottom: 0.5rem;
+    }
+    .stat-label {
+      font-size: 0.8rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      opacity: 0.7;
+    }
+    .stat-divider {
+      width: 1px;
+      background: rgba(255,255,255,0.25);
+      align-self: stretch;
+    }
+
+    /* ─── CTA SECTION ─── */
+    .cta-section {
+      background: var(--ink);
+      padding: 9rem 5vw;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-section::before {
+      content: 'START';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Playfair Display', serif;
+      font-size: 25vw;
+      font-weight: 900;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255,255,255,0.04);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .cta-section .eyebrow { color: var(--gold); border-color: var(--gold); }
+    .cta-section h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.5rem, 5vw, 5rem);
+      font-weight: 900;
+      color: var(--cream);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+    .cta-section h2 em { font-style: italic; color: var(--gold); }
+    .cta-section p {
+      font-size: 1rem;
+      color: rgba(245,240,232,0.6);
+      max-width: 42ch;
+      margin: 0 auto 2.5rem;
+      line-height: 1.8;
+      position: relative;
+    }
+    .cta-section .btn-group { justify-content: center; position: relative; }
+    .cta-section .btn-primary { background: var(--gold); color: var(--ink); }
+    .cta-section .btn-primary:hover { background: var(--cream); }
+    .cta-section .btn-secondary { border-color: rgba(255,255,255,0.3); color: var(--cream); }
+    .cta-section .btn-secondary:hover { background: var(--cream); color: var(--ink); }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--ink);
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding: 4rem 5vw 2.5rem;
+      color: var(--cream);
+    }
+
+    .footer-top {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 3rem;
+      margin-bottom: 4rem;
+    }
+
+    .footer-brand p {
+      font-size: 0.88rem;
+      line-height: 1.8;
+      opacity: 0.55;
+      margin-top: 1rem;
+      max-width: 28ch;
+    }
+
+    .footer-col h4 {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 1.2rem;
+      letter-spacing: 0.05em;
+    }
+    .footer-col ul { list-style: none; }
+    .footer-col ul li { margin-bottom: 0.6rem; }
+    .footer-col ul li a {
+      text-decoration: none;
+      font-size: 0.85rem;
+      color: rgba(245,240,232,0.5);
+      transition: color 0.2s;
+    }
+    .footer-col ul li a:hover { color: var(--gold); }
+
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .footer-bottom p { font-size: 0.8rem; opacity: 0.4; }
+    .footer-socials { display: flex; gap: 1rem; }
+    .footer-socials a {
+      width: 2.2rem; height: 2.2rem;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      font-size: 0.8rem;
+      color: rgba(245,240,232,0.5);
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .footer-socials a:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* ─── ANIMATIONS ─── */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; padding-top: 12vh; }
+      .hero-right { display: none; }
+      .features-grid { grid-template-columns: 1fr 1fr; }
+      .feature-item:nth-child(2n) { border-right: none; }
+      .feature-item:nth-child(3n) { border-right: 1px solid rgba(255,255,255,0.1); }
+      .work-item:first-child { grid-column: 1; aspect-ratio: 4/3; }
+      .work-grid { grid-template-columns: 1fr; }
+      .testimonials-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .stat-divider { display: none; }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+      nav { display: none; }
+    }
+
+    @media (max-width: 600px) {
+      .features-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .footer-top { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <a href="#" class="logo">Lumin<span>ary</span></a>
+    <nav>
+      <a href="#features">Services</a>
+      <a href="#work">Work</a>
+      <a href="#testimonials">Clients</a>
+      <a href="#cta" class="nav-cta">Get Started</a>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg-text" aria-hidden="true">CREATE</div>
+
+    <div class="hero-left">
+      <span class="eyebrow">Creative Studio — Est. 2024</span>
+      <h1>Where <em>ideas</em> become iconic.</h1>
+      <p class="hero-desc">We craft bold digital experiences that blend strategy, design, and technology into something the world hasn't seen before.</p>
+      <div class="btn-group">
+        <a href="#work" class="btn-primary">View Our Work</a>
+        <a href="#cta" class="btn-secondary">Start a Project</a>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="hero-card">
+        <span class="card-num">01</span>
+        <h3>Brand Identity</h3>
+        <p>Logos, palettes, and visual languages that are unmistakably yours.</p>
+      </div>
+      <div class="hero-card">
+        <span class="card-num">02</span>
+        <h3>Web Design</h3>
+        <p>Pixel-perfect interfaces built to captivate and convert visitors.</p>
+      </div>
+      <div class="hero-card">
+        <span class="card-num">03</span>
+        <h3>Motion & Film</h3>
+        <p>Moving stories that stay in the mind long after they end.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-wrap" aria-hidden="true">
+    <div class="marquee-inner">
+      <span>Brand Identity</span><span>Web Design</span><span>Motion Graphics</span>
+      <span>UI & UX</span><span>Digital Strategy</span><span>Art Direction</span>
+      <span>Photography</span><span>Copywriting</span><span>Brand Identity</span>
+      <span>Web Design</span><span>Motion Graphics</span><span>UI & UX</span>
+      <span>Digital Strategy</span><span>Art Direction</span><span>Photography</span>
+      <span>Copywriting</span>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section class="section features" id="features">
+    <div class="fade-in">
+      <p class="section-label">What we do</p>
+      <h2 class="section-title">Crafted for the <em>extraordinary</em></h2>
+    </div>
+    <div class="features-grid fade-in">
+      <div class="feature-item">
+        <span class="feature-icon">✦</span>
+        <span class="feature-num">01</span>
+        <h3>Strategy First</h3>
+        <p>Every project begins with deep discovery — understanding your market, audience, and ambition before a single pixel is placed.</p>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">◈</span>
+        <span class="feature-num">02</span>
+        <h3>Brand Architecture</h3>
+        <p>We build brand systems that scale — from a founding deck to a global campaign, always cohesive, always compelling.</p>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">⬡</span>
+        <span class="feature-num">03</span>
+        <h3>Web Development</h3>
+        <p>Fast, semantic, accessible code paired with design that earns trust. We don't separate aesthetics from engineering.</p>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">◉</span>
+        <span class="feature-num">04</span>
+        <h3>Motion Design</h3>
+        <p>Animation is not decoration — it's storytelling. We use motion to guide, delight, and make the intangible visible.</p>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">▲</span>
+        <span class="feature-num">05</span>
+        <h3>Content Direction</h3>
+        <p>Words and images working together. From editorial shoots to campaign copy, we control the full creative narrative.</p>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">◇</span>
+        <span class="feature-num">06</span>
+        <h3>Growth & Analytics</h3>
+        <p>Beauty without results is art. We track, test, and iterate so your investment grows with you over time.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORK -->
+  <section class="section work" id="work">
+    <div class="fade-in">
+      <p class="section-label">Selected Work</p>
+      <h2 class="section-title">Projects that <em>speak</em> for themselves</h2>
+    </div>
+    <div class="work-grid fade-in">
+      <div class="work-item">
+        <div class="work-visual">FLAGSHIP</div>
+        <div class="work-overlay">
+          <h3>Obsidian Rebranding</h3>
+          <p>Brand Identity · 2024</p>
+        </div>
+      </div>
+      <div class="work-item">
+        <div class="work-visual">FORM</div>
+        <div class="work-overlay">
+          <h3>Forma E-Commerce</h3>
+          <p>Web Design · 2024</p>
+        </div>
+      </div>
+      <div class="work-item">
+        <div class="work-visual">GILD</div>
+        <div class="work-overlay">
+          <h3>Gild Campaign</h3>
+          <p>Art Direction · 2024</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stats-grid">
+      <div class="stat-item fade-in">
+        <div class="stat-number">120+</div>
+        <div class="stat-label">Projects Delivered</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item fade-in">
+        <div class="stat-number">98%</div>
+        <div class="stat-label">Client Satisfaction</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item fade-in">
+        <div class="stat-number">40+</div>
+        <div class="stat-label">Global Clients</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item fade-in">
+        <div class="stat-number">12</div>
+        <div class="stat-label">Industry Awards</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TESTIMONIALS -->
+  <section class="section testimonials" id="testimonials">
+    <div class="fade-in">
+      <p class="section-label">Client Stories</p>
+      <h2 class="section-title">Trusted by <em>visionaries</em></h2>
+    </div>
+    <div class="testimonials-grid fade-in">
+      <div class="testimonial">
+        <span class="quote-mark">"</span>
+        <p>Luminary didn't just redesign our website — they reimagined our entire brand presence. The results were immediate and undeniable.</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">AK</div>
+          <div class="author-info">
+            <strong>Ariana Kovac</strong>
+            <span>CEO, Veldt Ventures</span>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial">
+        <span class="quote-mark">"</span>
+        <p>Working with this team is unlike any agency experience. They push back when you're wrong, celebrate when you're bold, and deliver beyond expectations.</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">TN</div>
+          <div class="author-info">
+            <strong>Thomas Nakamura</strong>
+            <span>Founder, Drift Audio</span>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial">
+        <span class="quote-mark">"</span>
+        <p>Our conversion rate doubled in the first month after launch. Design that's this beautiful while performing this well is genuinely rare.</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">SL</div>
+          <div class="author-info">
+            <strong>Soraya Lin</strong>
+            <span>CMO, Arcana Labs</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section" id="cta">
+    <span class="eyebrow">Let's Collaborate</span>
+    <h2>Ready to make something <em>remarkable</em>?</h2>
+    <p>Tell us about your project. We'll tell you how we'd make it unforgettable.</p>
+    <div class="btn-group">
+      <a href="mailto:hello@luminary.studio" class="btn-primary">Start a Project</a>
+      <a href="#" class="btn-secondary">View Pricing</a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="#" class="logo" style="font-size:1.3rem;">Lumin<span>ary</span></a>
+        <p>A creative studio building bold digital identities and experiences for companies that refuse to blend in.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Services</h4>
+        <ul>
+          <li><a href="#">Brand Identity</a></li>
+          <li><a href="#">Web Design</a></li>
+          <li><a href="#">Motion Design</a></li>
+          <li><a href="#">Content Direction</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Studio</h4>
+        <ul>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Our Process</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Journal</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="#">hello@luminary.studio</a></li>
+          <li><a href="#">+1 (415) 000-0000</a></li>
+          <li><a href="#">San Francisco, CA</a></li>
+          <li><a href="#">Start a Project</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2024 Luminary Studio. All rights reserved.</p>
+      <div class="footer-socials">
+        <a href="#" title="Twitter">✕</a>
+        <a href="#" title="Instagram">◈</a>
+        <a href="#" title="LinkedIn">in</a>
+        <a href="#" title="Dribbble">◉</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Scroll-triggered fade-in
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(el => {
+        if (el.isIntersecting) {
+          el.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>
